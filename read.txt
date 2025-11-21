@@ -1,0 +1,145 @@
+Overview
+欢迎参加对话摘要生成竞赛！本竞赛旨在挑战参赛者构建能够理解日常对话并生成简洁、准确摘要的模型。您将使用包含约 3w 个真实风格对话的数据集，这些对话模拟了即时通讯应用中的交流场景。
+
+竞赛目标：为给定的对话生成高质量的摘要，摘要应该：
+
+简洁明了，提取对话中的关键信息
+以第三人称叙述
+包含对话参与者的姓名
+准确反映对话的主要内容
+本竞赛提供基于 nanoGPT 的完整训练框架，您可以直接使用预训练的 GPT-2 模型进行微调。
+
+Start
+
+16 days ago
+Close
+9 days to go
+Description
+数据集介绍
+本竞赛使用一个实验室内部的高质量对话摘要数据集。数据集的关键特点包括：
+
+~3w 条对话：均匀分布在不同长度范围（3-6句、7-12句、13-18句、19-30句）
+真实风格：由语言学家创建，模拟日常即时通讯对话
+多样化风格：包含非正式、半正式和正式对话，可能包含俚语、表情符号和拼写错误
+专业标注：由语言专家标注摘要，确保质量
+数据示例
+对话：
+Amanda: I baked cookies. Do you want some?
+Jerry: Sure!
+Amanda: I'll bring you tomorrow :-)
+
+摘要：
+Amanda baked cookies and will bring Jerry some tomorrow.
+数据集拆分
+数据集	样本数	用途	是否提供摘要
+train.csv	26,141	训练数据	✓
+test.csv	2,273	测试数据	✗
+sample_submission.csv		提交格式示例	-
+注意：test.csv 由两部分组成：
+
+Public：用于公共排行榜，实时反馈你的模型表现
+Private：用于最终排行榜，防止过拟合
+技术栈
+本竞赛提供完整的 nanoGPT 训练框架，包括：
+
+模型：基于 GPT-2 架构（支持 124M）
+预训练权重：可直接加载 OpenAI 的 GPT-2 预训练模型
+训练脚本：简洁高效的训练代码（~300行训练循环 + ~300行模型定义）
+微调支持：针对摘要任务的专门配置文件
+建议的方法
+参赛者可以采用以下几种策略：
+
+微调预训练模型（推荐）
+
+从 GPT-2 预训练权重开始
+在 SAMSum 训练集上微调
+强大的预训练模型is all your need
+从零训练
+
+适合希望深入理解模型训练过程的参赛者
+需要更多计算资源和时间
+使用其他框架
+
+本竞赛不限制使用 nanoGPT
+您可以使用任何自己熟悉的框架（PyTorch、TensorFlow、Hugging Face 等）
+数据增强
+
+可以使用外部数据进行预训练（需遵守竞赛规则）
+注意避免使用包含测试集的数据，会导致最终榜单泛化性很低
+Evaluation
+评分指标
+本竞赛使用 ROUGE (Recall-Oriented Understudy for Gisting Evaluation) 作为评分指标。ROUGE 是评估自动摘要质量的标准方法，通过比较生成摘要与参考摘要之间的重叠度来衡量质量。
+
+ROUGE 分数计算
+最终分数是三个 ROUGE 指标的平均值：
+
+最终得分 = (ROUGE-1 + ROUGE-2 + ROUGE-L) / 3
+ROUGE-1：衡量单词（unigram）的重叠度
+ROUGE-2：衡量双词组合（bigram）的重叠度
+ROUGE-L：衡量最长公共子序列（Longest Common Subsequence），考虑词序信息
+注意：
+
+分数范围：0.0（完全不匹配）到 1.0（完美匹配）
+分数越高表示摘要质量越好
+评分时会进行分词、小写转换等标准化处理
+提交格式
+文件要求
+您需要提交一个 CSV 文件，包含两列：id 和 summary
+
+示例格式：
+
+id,summary
+13862856,Hannah needs Betty's number but Amanda doesn't have it.
+13817023,Eric and Linda will go to the animal shelter tomorrow to choose a dog.
+13818870,John is asking about Paul's health after the accident.
+...
+提交示例文件
+我们提供了 sample_submission.csv 作为提交格式的参考。您可以基于这个文件修改：
+
+# 下载示例提交文件
+cp samsum-kaggle/sample_submission.csv my_submission.csv
+
+# 替换 summary 列为您的预测结果
+# 然后提交 my_submission.csv
+评分脚本
+竞赛使用以下脚本进行评分（您可以在本地测试）：
+
+import pandas as pd
+from metric import score
+
+# 加载您的预测结果
+submission = pd.read_csv('my_submission.csv')
+
+# 加载真实标签（仅用于本地验证集测试）
+solution = pd.read_csv('samsum/validation.csv')
+
+# 计算 ROUGE 分数
+rouge_score = score(solution, submission, 'id')
+print(f"ROUGE Score: {rouge_score:.4f}")
+本地验证
+在提交前，强烈建议您在本地验证集上测试模型
+
+评分说明
+公共排行榜：基于部分公开测试样本，提交后立即显示分数
+私有排行榜：基于部分私有测试样本，竞赛结束后公布
+最终排名：以私有排行榜分数为准
+提交限制：每天最多提交 5 次
+FAQ
+Q: 可以使用外部数据吗？
+A: 可以，但请确保不违反数据使用协议，并且不能使用包含测试集的数据。
+
+Q: 必须使用 nanoGPT 吗？
+A: 不必须，您可以使用任何框架和模型。nanoGPT 只是一个推荐的起点。
+
+Q: GPU 资源不足怎么办？
+A: 可以使用较小的模型（gpt2 124M），降低批量大小，或使用梯度累积技术。
+
+Q: ROUGE 分数与人工评估的关系？
+A: ROUGE 是自动指标，与人工评估有较高相关性，但不是完全一致。竞赛以 ROUGE 为准。
+
+注意事项
+禁止抄袭（包括复制代码、模型权重、提交的答案） 提交的答案必须是模型权重生成出来的（最后我们会重新用模型权重重新推理答案作为最终结果） 请不要尝试对测试集进行直接拟合（最终会对模型权重进行测试集泄漏的检查） 以上情况均为0分
+
+模型大小 请保持在500M以下 最终给分依据排名赋分，只要提交（包括代码、权重和答案）起始分数为60分，不提交给0分。迟交的只给60分。
+
+本project为单人完成，kaggle有每周30h的免费算力。
